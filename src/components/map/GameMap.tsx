@@ -287,7 +287,7 @@ export function GameMap() {
                     fitBoundsOptions={{
                         maxZoom: MAP_ZOOM
                     }}
-                    trackUserLocation={true}
+                    trackUserLocation={false}
                     showAccuracyCircle={false}
                     showUserLocation={false}
                     onGeolocate={(e) => {

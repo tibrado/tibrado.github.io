@@ -2,7 +2,7 @@ import type { Player, GameData, ObjectiveData, World, LatLng } from "../assets/t
 import { v4 as uuid } from 'uuid';
 
 const APIs: Record<string, string> = {
-    'GAME': 'https://script.google.com/macros/s/AKfycbzQnicq4YKQrpcaHB0M8LhmyvU_UCeg25uoTMXNgB5c67JUmmMU9iTCqUxzlVrtuv5zoA/exec',
+    'GAME': 'https://script.google.com/macros/s/AKfycbyOGB4UnCxlINKsjTbNaXaQbrqFaaKJuKHTRpTHaVMFxwNjRi6kW5n8anHFdT5DfdRlQA/exec',
     'FEEDBACK': 'https://script.google.com/macros/s/AKfycby7rRHQ-nFOTnz-wZku7o4SBV-AQMWmUqpwOcIV_2mxy2qcOiywKLXwf-qKh_jISiDS/exec',
     'PLAYER': 'https://script.google.com/macros/s/AKfycbzQ1L7VZAbNb77coU9rpNE3gtFyv6yxBrCwGsOIruxLXkLLlqzgOE8G1iclfgERWv5Q/exec'
 };
@@ -145,10 +145,10 @@ export async function GetObjectives(setWorld: Function, game: GameData, objectiv
         throw new Error(`Fail to get player: ${e}`);
     }*/
 };
-export async function GetGames(setWorld: Function, tutorial: GameData, location: LatLng): Promise<boolean> {
+
+export async function GetGames(setWorld: Function, tutorial: GameData, location: LatLng, uuid: string): Promise<boolean> {
     try {
-        // fetch(`${API}?game_id=${world.id}`)
-        const response = await fetch(`${APIs.GAME}?type=${'game'}&location=${location}`);
+        const response = await fetch(`${APIs.GAME}?type=${'game'}&location=${location}$user_uuid=${uuid}`);
 
         if (!response.ok) {
             throw new Error(`Fail to load games data`); 
@@ -168,6 +168,7 @@ export async function GetGames(setWorld: Function, tutorial: GameData, location:
         throw new Error(`Fail to get player: ${e}`);
     }
 };
+
 export async function PostGame(gameData: GameData, objectiveData: ObjectiveData[]): Promise<string | undefined> {
     try {
         gameData.uuid = uuid();

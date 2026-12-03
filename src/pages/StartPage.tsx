@@ -171,7 +171,6 @@ export const StartPage: React.FC<Props> = ({onStart}) => {
                 <Button 
                     onClick={() => {
                         onStart(name, icon as PlayerIcon); 
-
                     }}
                     variant="contained"
                     color='success'

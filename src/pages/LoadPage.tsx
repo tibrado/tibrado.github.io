@@ -44,7 +44,8 @@ export const LoadWorldPage: React.FC<Props> = ({ loading, setLoading }) => {
         GetGames(
             setWorld, 
             GetTutorialGameInfo(lat, lng), 
-            {latitude: lat, longitude: lng}
+            {latitude: lat, longitude: lng},
+            world.player.uuid
         );
 
         setLoading(false);

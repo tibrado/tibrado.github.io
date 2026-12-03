@@ -41,7 +41,8 @@ export const App: React.FC = () => {
                 gps_active: true,
                 icon: icon as PlayerIcon
             }
-        })); 
+        }));
+
         setLoading(true); 
     }; 
 
