@@ -21,6 +21,7 @@ export type MenuOptions = 'none' | 'leaderBoard';
 export const Color: Record<string, string> = { // Shade 400 -> https://mui.com/material-ui/customization/color/
     'red': '#ef5350',
     'blue': '#42a5f5',
+    'lightblue': '#42a4f562',
     'green': '#66bb6a',
     'gold': '#ffc107',
     'gold2': '#ffad33'
@@ -97,7 +98,7 @@ export type World = {
         }, 
         data: NewGameData[],
         edit?: number
-    }
+    };
 };
 //------------------------------------------------------------------------------------------//
 export type Player = {

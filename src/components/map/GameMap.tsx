@@ -10,6 +10,8 @@ import { RotatingPin, PulsingPin } from './pins/PinAnimations';
 import ScoreAnim from '../ScoreAnim';
 import { LoadPin as LoadPin } from './pins/MapLoader';
 import { Notification } from '../helpers/Notification';
+import GameInformation from '../GameInformation';
+
 
 const MAP_ZOOM = 16.5; 
 
@@ -59,7 +61,6 @@ export function GameMap() {
         })); 
         
         setOpenAlert(!lock); 
-        
     }; 
 
     // ----------------------------------------------
@@ -172,6 +173,7 @@ export function GameMap() {
                 severity={'error'}
             />
 
+            <GameInformation onClick={onClickGamePin}/>
             <ScoreAnim score={world.player.score} earn={points} />
 
             <Map
@@ -307,7 +309,7 @@ export function GameMap() {
                     ? null
                     : <>
                         <MainCharacterLayer />
-                            {world.selected?.mode == 'trial' ? <GetGameTypeLayer/> : <QuestLayer />}
+                            {world.selected?.mode == 'trial' ? <GetGameTypeLayer/> : <QuestLayer/>}
                         <OtherPlayersLayer />
                     </>
                 }
