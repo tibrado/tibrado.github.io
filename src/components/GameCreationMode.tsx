@@ -44,7 +44,7 @@ function GameCreationMode() {
     };
 
     const handleDone = () => {
-        // convert to ga
+        // convert to game
         const data = world.creationMode.data[0]; 
         const game: GameData = {
             uuid: 'none',
@@ -115,6 +115,7 @@ function GameCreationMode() {
                         variant={'filled'}
                         severity={'error'}
                     />
+
                     <Box
                         sx={{
                             zIndex: 1,
@@ -173,6 +174,7 @@ function GameCreationMode() {
                             }
                         </Stepper>
                     </Box>
+                    
                     <Box sx={{position: 'absolute', right: '10px', bottom: '6px'}}>
                         <IconButton
                             onClick={() => handleAdd()}

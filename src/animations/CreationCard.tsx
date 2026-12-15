@@ -8,7 +8,7 @@ import {
 import { useEffect, useState, type ReactElement } from "react";
 import QRScanner from "../components/inputs/QRScanner";
 import { useWorld } from "../context";
-
+import { ClueTypeSelector } from "../components/ClueTypeIconSelector";
 
 type Props = {
     transition: boolean;
@@ -24,7 +24,7 @@ const CreationCard: React.FC<Props> = ({ transition, close }) => {
     const [openInput, setOpenInput] = useState<boolean>(false);
     const [gameTypeSelect, setGameTypeSelect] = useState<number>(0);
     const [inputTypeSelect, setInputTypeSelect] = useState<number>(0);
-
+    const [clueType, setClueType] = useState<'text' | 'video' | 'photo'>('text');
 
     const gameTypes: GameType[] = ["scavenger_hunt" , "murder_mystery" , "treasure_hunt"];
     const inputTypes: InputType[] = ['text', 'scan'];
@@ -52,7 +52,8 @@ const CreationCard: React.FC<Props> = ({ transition, close }) => {
                         value: value,
                         description: description,
                         type: world.creationMode.data.length == 0 ? gameTypeValue : inputTypeValue,
-                        coordinates: world.creationMode.location.LatLng
+                        coordinates: world.creationMode.location.LatLng,
+                        marker: undefined
                     }
                 ];
             }
@@ -75,11 +76,13 @@ const CreationCard: React.FC<Props> = ({ transition, close }) => {
         return (
             <Box sx={{ flexFlow: 1, width: '100%' }}>
                 <Grid container columnSpacing={3} sx={{ bgcolor: 'transparent' }}>
-                    <Grid size={12} sx={{ m: '2px', pt: '10px' }}>
+                    <Grid size={12} sx={{ m: '2px', pt: '10px', height: '20px', bgcolor: 'pink' }}>
                         <TextField size="small" label="Game Title" variant="outlined" fullWidth onChange={(e) => setValue(e.target.value)}
                             value={value}    
                         />
                     </Grid>
+
+                    {/*Clue input */}
                     <Grid size={12} sx={{ m: '2px', pt: '10px' }}>
                         <TextField size='small' label="Description" variant="outlined" multiline rows={4} fullWidth onChange={(e) => setDescription(e.target.value)} 
                             value={description}    
@@ -159,7 +162,13 @@ const CreationCard: React.FC<Props> = ({ transition, close }) => {
                                 </FormControl>
                             </Grid>
 
-                            <Grid size={12} sx={{ m: '2px', pt: '10px' }}>
+                            {/* Clue input type selector */}
+                            <Grid size={12} sx={{ m: 0, p: 0}}>
+                                <ClueTypeSelector setValue={setClueType} value={clueType} photo={true} text={true} video={true} />
+                            </Grid>
+                            
+                            {/** Clue description section: Text, Video & Photo */}
+                            <Grid size={12} sx={{ m: 0, p: 0 }}>
                                 <TextField size='small' label="Clue" variant="outlined" multiline rows={4} fullWidth onChange={(e) => setDescription(e.target.value)} 
                                     defaultValue={description}
                                 />

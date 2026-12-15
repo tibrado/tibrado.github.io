@@ -89,7 +89,7 @@ export const App: React.FC = () => {
                 borderRadius: '5px',
                 p: world.page == 'start' ? 1 : 0
             }}>
-                {Pages[world ? world.page : 'start']}
+                {Pages['game']/*Pages[world ? world.page : 'start']*/}
             </Paper>
         </Box> : 
         <>

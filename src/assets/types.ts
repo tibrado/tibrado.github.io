@@ -1,3 +1,5 @@
+import type { Marker } from "maplibre-gl";
+
 //------------------------------------------------------------------------------------------//
 export type HintIconTypes = 'internet' | 'walk' | 'drive' | 'here' | 'think';
 export type Page = 'start' | 'game' | 'feedback';
@@ -71,7 +73,8 @@ export type NewGameData = {
     value?: string,
     description?: string,
     type?: InputTypes | GameType,
-    coordinates?: LatLng
+    coordinates?: LatLng,
+    marker?: Marker
 };
 
 export type World = {
