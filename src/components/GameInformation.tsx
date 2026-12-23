@@ -12,7 +12,6 @@ const GameInformation: React.FC<props> = ({onClick}) => {
     const { world } = useWorld();
 
     if (!world) return;
-    if(world.selected?.mode == 'creation') return; 
 
     const [open, setOpen] = useState<boolean>(false);
     const inGameMode = world.selected?.mode == 'game'; 
@@ -77,7 +76,12 @@ const GameInformation: React.FC<props> = ({onClick}) => {
                                         p: '2px'
                                     }}
                                 >
-                                    {`${world.objectives.filter(o => o.done).length}/${world.objectives.length}`}
+                                    {
+                                        world.creationMode.active 
+                                            ? `${world.creationMode.edit ?? 0}/${world.creationMode.data.length - 1}`
+                                            : `${world.objectives.filter(o => o.done).length}/${world.objectives.length}`
+                                        
+                                    }
                                 </Box>
                             : <></>
 
@@ -85,10 +89,15 @@ const GameInformation: React.FC<props> = ({onClick}) => {
 
                         {/*Current Option Icon*/}
                         <Avatar
-                            alt="UK"
-                            src={`/other_icons/${ inGameMode ? "trials" :
-                                'scavenger_hunt'
-                            }.png`}
+                            alt=""
+                            src={
+                                world.creationMode.active
+                                    ? `/other_icons/${ world.creationMode.data.length > 0 ? 
+                                        world.creationMode.data[0].type : 'scavenger_hunt'
+                                    }.png`
+                                    :`/other_icons/${ inGameMode ? "trials" :'scavenger_hunt'}.png`
+                            
+                            }
                             sx={{
                                 width: { xs: 40, md: 40, lg: 40 },
                                 height: { xs: 40, md: 40, lg: 40 },
@@ -197,7 +206,7 @@ const GameInformation: React.FC<props> = ({onClick}) => {
             </Box>
 
         </>
-    )
+    );
 
 };
 

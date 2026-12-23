@@ -304,43 +304,48 @@ export function GameMap() {
                         })); 
                     }}
                 />
+
                 {
                     world.creationMode.active 
                     ? null
                     : <>
                         <MainCharacterLayer />
-                            {world.selected?.mode == 'trial' ? <GetGameTypeLayer/> : <QuestLayer/>}
+                        
+                        {world.selected?.mode == 'trial' ? <GetGameTypeLayer/> : <QuestLayer/>}
+                        
                         <OtherPlayersLayer />
                     </>
                 }
 
 
-                {popupCoord !== undefined && (
-                    <Popup 
-                        anchor='center'
-                        latitude={popupCoord.lat}
-                        longitude={popupCoord.lng}
-                        closeButton={false}
-                        style={{padding: 0, margin: 0, zIndex: 3}}
-                        onClose={() => {
-                            setPopupCoord(undefined); 
-                            setWorld(pre => ({
-                                ...pre,
-                                creationMode: {
-                                    ...pre.creationMode,
-                                    edit: undefined
-                                }
-                            }));
-                        }}
-                    >
-                        {
-                            world.selected?.lock ?? true
-                                ?   <GamePage FocusOnPin={onPinFocus} setPopupCoord={setPopupCoord} setPoints={setPoints}/>
-                                :  <></>
+                {
+                    popupCoord !== undefined && (
+                        <Popup 
+                            anchor='center'
+                            latitude={popupCoord.lat}
+                            longitude={popupCoord.lng}
+                            closeButton={false}
+                            style={{padding: 0, margin: 0, zIndex: 3}}
+                            onClose={() => {
+                                setPopupCoord(undefined); 
+                                setWorld(pre => ({
+                                    ...pre,
+                                    creationMode: {
+                                        ...pre.creationMode,
+                                        edit: undefined
+                                    }
+                                }));
+                            }}
+                        >
+                            {
+                                world.selected?.lock ?? true
+                                    ?   <GamePage FocusOnPin={onPinFocus} setPopupCoord={setPopupCoord} setPoints={setPoints}/>
+                                    :  <></>
 
-                        }
-                    </Popup>
-                )}
+                            }
+                        </Popup>
+                    )
+                }
             </Map>
         </>
     );

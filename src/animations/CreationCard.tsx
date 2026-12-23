@@ -1,14 +1,11 @@
-import { CheckCircle, QuestionAnswer, QrCodeScanner, LocalSee, Close } from "@mui/icons-material";
+import { CheckCircle, Close, Delete, Done } from "@mui/icons-material";
 import { type GameType, type InputTypes as InputType, Color} from "../assets/types";
 import BaseCard from "./BaseCard";
-import {
-    IconButton, Typography, Zoom, Box, Grid, TextField,
-    FormControl, InputLabel, Select, MenuItem
-} from "@mui/material";
-import { useEffect, useState, type ReactElement } from "react";
-import QRScanner from "../components/inputs/QRScanner";
+import {IconButton, Typography, Zoom, Box, Grid, TextField, FormControl, InputLabel, Select, MenuItem, Button } from "@mui/material";
+import { useEffect, useState } from "react";
 import { useWorld } from "../context";
 import { ClueTypeSelector } from "../components/ClueTypeIconSelector";
+import { ClueInput, ResponseInput} from "../components/CreationInputModals";
 
 type Props = {
     transition: boolean;
@@ -17,17 +14,18 @@ type Props = {
 
 const CreationCard: React.FC<Props> = ({ transition, close }) => {
     const {world, setWorld } = useWorld();
-    const [description, setDescription] = useState<string | undefined>();
     const [value, setValue] = useState<string>('');
     const [gameTypeValue, setGameTypeValue] = useState<GameType>('scavenger_hunt');
     const [inputTypeValue, setInputTypeValue] = useState<InputType>('text');
     const [openInput, setOpenInput] = useState<boolean>(false);
     const [gameTypeSelect, setGameTypeSelect] = useState<number>(0);
-    const [inputTypeSelect, setInputTypeSelect] = useState<number>(0);
     const [clueType, setClueType] = useState<'text' | 'video' | 'photo'>('text');
 
+    const [description, setDescription] = useState<string | undefined>();
+    const [video, setVideo] = useState<string>("");
+    const [photo, setPhoto] = useState<string>("");
+
     const gameTypes: GameType[] = ["scavenger_hunt" , "murder_mystery" , "treasure_hunt"];
-    const inputTypes: InputType[] = ['text', 'scan'];
     const edit: boolean = world.creationMode.edit != undefined;
 
     const valid = (): boolean => {
@@ -43,6 +41,8 @@ const CreationCard: React.FC<Props> = ({ transition, close }) => {
                 temp[i].value = value; 
                 temp[i].description = description;
                 temp[i].type = i == 0 ? gameTypeValue : inputTypeValue;
+                temp[i].photo = photo; 
+                temp[i].video = video; 
                 // temp[i].coordinates = world.creationMode.location.LatLng
             }
             else{
@@ -51,12 +51,16 @@ const CreationCard: React.FC<Props> = ({ transition, close }) => {
                     {
                         value: value,
                         description: description,
+                        video: video,
+                        photo: photo,
                         type: world.creationMode.data.length == 0 ? gameTypeValue : inputTypeValue,
                         coordinates: world.creationMode.location.LatLng,
                         marker: undefined
                     }
                 ];
             }
+
+            console.log(temp, world.creationMode.data); 
 
             setWorld(pre => (
                 {   
@@ -72,11 +76,27 @@ const CreationCard: React.FC<Props> = ({ transition, close }) => {
         }; 
     }; 
 
+    const remove = () => {
+        if(edit){
+            setWorld(pre => (
+                {
+                    ...pre,
+                    creationMode: {
+                        ...pre.creationMode,
+                        data: pre.creationMode.data.filter((_, i) => i !== pre.creationMode.edit),
+                        edit: undefined
+                    }
+                }
+            ));
+            close(); 
+        };
+    }; 
+
     const startContentForm = () => {
         return (
             <Box sx={{ flexFlow: 1, width: '100%' }}>
                 <Grid container columnSpacing={3} sx={{ bgcolor: 'transparent' }}>
-                    <Grid size={12} sx={{ m: '2px', pt: '10px', height: '20px', bgcolor: 'pink' }}>
+                    <Grid size={12} sx={{ m: '2px', pt: '10px'}}>
                         <TextField size="small" label="Game Title" variant="outlined" fullWidth onChange={(e) => setValue(e.target.value)}
                             value={value}    
                         />
@@ -117,99 +137,32 @@ const CreationCard: React.FC<Props> = ({ transition, close }) => {
     };
 
     const clueContentForm = () => {
-        const icons: Record<InputType, ReactElement> = {
-            text: <QuestionAnswer/>,
-            scan: <QrCodeScanner/>,
-            detect: <LocalSee/>
-        };
-        const scan: boolean = inputTypes[inputTypeSelect] == 'scan'; 
-
         return (
             <Box sx={{ flexFlow: 1, width: '100%' }}>
                 <Grid container sx={{ bgcolor: 'transparent' }}>
-                    { 
-                        openInput ?
-                            <Grid size={12} sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', p: '5px', mt: '15px' }}>
-                                <Box sx={{ height: '100%', width: '100%' }}>
-                                    <QRScanner 
-                                        getValue={setValue} 
-                                    />
-                                </Box>
-                            </Grid>
-                        :
-                        <>
-                            <Grid size={12} sx={{ m: '2px', height: '50px', pt: '10px' }}>
-                                <FormControl size='small' fullWidth>
-                                    <InputLabel>Response Type</InputLabel>
-                                    <Select
-                                        value={inputTypeSelect}
-                                        label="Response Type"
-                                        onChange={(e) => {
-                                            setInputTypeSelect(e.target.value);
-                                            setInputTypeValue(inputTypes[e.target.value]); 
-                                        }}
-                                    >
-                                        {
-                                            inputTypes.map((o, i) => {
-                                                return (
-                                                    <MenuItem value={i}>
-                                                        {o}
-                                                    </MenuItem>
-                                                );
-                                            })
-                                        }
-                                    </Select>
-                                </FormControl>
-                            </Grid>
+                    {/* Clue input type selector */}
+                    <Grid size={12} sx={{ m: 0, p: 0 }}>
+                        <ClueTypeSelector setValue={setClueType} value={clueType} photo={true} text={true} video={true} />
+                    </Grid>
 
-                            {/* Clue input type selector */}
-                            <Grid size={12} sx={{ m: 0, p: 0}}>
-                                <ClueTypeSelector setValue={setClueType} value={clueType} photo={true} text={true} video={true} />
-                            </Grid>
-                            
-                            {/** Clue description section: Text, Video & Photo */}
-                            <Grid size={12} sx={{ m: 0, p: 0 }}>
-                                <TextField size='small' label="Clue" variant="outlined" multiline rows={4} fullWidth onChange={(e) => setDescription(e.target.value)} 
-                                    defaultValue={description}
-                                />
-                            </Grid>
-                            
-                            {
-                                <Grid container columnSpacing={1} size={12} sx={{ m: '2px', height: '50px', pt: '10px' }}>
-                                    <Grid size={scan ? 9.5: 12}> 
-                                        <TextField size="small" label="Answer"  defaultValue={value} fullWidth 
-                                            onChange={(e) => setValue(e.target.value)}
-                                            variant={"outlined"}
-                                            disabled={scan}
-                                            slotProps={{ 
-                                                inputLabel: { shrink: value != undefined } 
-                                            }} 
-                                            sx={{
-                                                bgcolor: `${scan ? 'lightgray' : undefined}`
-                                            }}
-                                            
-                                        />
-                                    </Grid>
-                                    {
-                                        scan ? 
-                                            <Grid size={2}>
-                                                <IconButton
-                                                    onClick={() => setOpenInput(true)}
-                                                    color='primary'
-                                                    children={icons[inputTypes[inputTypeSelect]]}
-                                                    sx={{
-                                                        borderRadius: '5px',
-                                                        boxShadow: `1px 1px 5px ${Color.blue}`,
+                    {/** Clue description section: Text, Video & Photo */}
+                    <Grid size={12} sx={{ m: 0, p: 0 }}>
+                        <ClueInput
+                            type={clueType}
+                            text={description ?? ""}
+                            video={video}
+                            photo={photo}
+                            setText={setDescription}
+                            setVideo={setVideo}
+                            setPhoto={setPhoto}
+                        />
+                    </Grid>
 
-                                                    }}
-                                                /> 
-                                            </Grid>
-                                        : <></>
-                                    }
-                                </Grid>
-                            }
-                        </>
-                    }    
+
+                    {/*Solution Section*/}
+                    <Grid container size={12} sx={{ m: '0', p: '0' }} >
+                        <ResponseInput type={inputTypeValue} setType={setInputTypeValue} response={value} setResponse={setValue} />
+                    </Grid>
                 </Grid>
             </Box>
         );
@@ -239,13 +192,14 @@ const CreationCard: React.FC<Props> = ({ transition, close }) => {
 
             setValue(data.value ?? '');
             setDescription(data.description); 
+            setPhoto(data.photo ?? '');
+            setVideo(data.video ?? '');
 
             if(world.creationMode.edit == 0){
                 setGameTypeSelect(gameTypes.indexOf(data.type as GameType));
                 setGameTypeValue(data.type as GameType);
             }
             else {
-                setInputTypeSelect(inputTypes.indexOf(data.type as InputType));
                 setInputTypeValue(data.type as InputType);
             }
         };
@@ -313,15 +267,31 @@ const CreationCard: React.FC<Props> = ({ transition, close }) => {
                             width: '100%',
                             display: 'flex',
                             gap: 1,
-                            justifyContent: 'right'
+                            justifyContent: 'space-between',
                         }}>
-                            <IconButton
+                            <Button 
+                                variant="outlined" 
+                                startIcon={<Delete />}
+                                color="error"
+                                size='small'
+                                disabled={!edit || world.creationMode.edit == 0}
+                                onClick={remove}
+                                
+                            >
+                                Delete
+                            </Button>
+                            
+
+                            <Button
+                                variant="outlined"
+                                startIcon={<Done/>}
+                                color="success"
                                 onClick={save}
-                                color='success'
                                 size='small'
                                 disabled={valid()}
-                                children={<CheckCircle />}
-                            />
+                            >
+                                Save
+                            </Button>
                         </Box>
                     }
                 />

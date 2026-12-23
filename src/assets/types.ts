@@ -70,11 +70,13 @@ export type Location = {
 };
 
 export type NewGameData = {
-    value?: string,
-    description?: string,
-    type?: InputTypes | GameType,
-    coordinates?: LatLng,
-    marker?: Marker
+    value?: string;
+    description?: string;
+    video?: string;
+    photo?: string; 
+    type?: InputTypes | GameType;
+    coordinates?: LatLng;
+    marker?: Marker;
 };
 
 export type World = {

@@ -1,5 +1,5 @@
-import { Error, AddCircle, QuestionAnswer, DoneAll, QrCodeScanner, LocalSee } from '@mui/icons-material';
-import {Box, Typography, Stepper,StepLabel,StepContent,Step, IconButton} from "@mui/material";
+import { AddCircle, DoneAll, ChevronLeft, ChevronRight } from '@mui/icons-material';
+import {Box, IconButton, Button} from "@mui/material";
 import { useWorld } from "../context";
 import { type GameData, type GameType, type InputTypes, type ObjectiveData, Color } from '../assets/types';
 import { Notification } from './helpers/Notification';
@@ -11,23 +11,7 @@ function GameCreationMode() {
     const { world, setWorld } = useWorld();
 
     if (!world) return;
-
     const [openAlert, setOpenAlert] = useState<boolean>(false); 
-
-    const getIcon: any = (i: number, it: InputTypes | GameType) => {
-        if (i === 0) return Error;
-
-        const Icons: Record<InputTypes | GameType, any> = {
-            text: QuestionAnswer,
-            scan: QrCodeScanner,
-            detect: LocalSee,
-            scavenger_hunt: undefined,
-            murder_mystery: undefined,
-            treasure_hunt: undefined
-        };
-
-        return Icons[it]
-    };
 
     const handleAdd = () => {
         setWorld(pre => ({
@@ -73,33 +57,19 @@ function GameCreationMode() {
 
         // post then clear
         PostGame(game, objectives); 
-        /*
-        handleCopy(
-            `${JSON.stringify(_info)}\n\n\n${JSON.stringify(objectives)}`
-        ); 
-
-    
-        setWorld(pre => ({
-            ...pre,
-            creationMode: {
-                ...pre.creationMode,
-                active: false,
-                data: [],
-                location: {
-                    coordinates: undefined,
-                    active: false
-                }
-            }
-        }));
-        */
     }; 
 
-    const onSelect = (i: number) => {
+    const onNavigate = (i: number) => {
+        let value: number = (world.creationMode.edit ?? 0) + i; 
+
+        if (value < 0) value = world.creationMode.data.length - 1;
+        else if (value > (world.creationMode.data.length - 1)) value = 0; 
+
         setWorld(pre => ({
             ...pre,
             creationMode: {
                 ...pre.creationMode,
-                edit: i
+                edit: value
             }
         }));
     };
@@ -115,66 +85,53 @@ function GameCreationMode() {
                         variant={'filled'}
                         severity={'error'}
                     />
-
-                    <Box
-                        sx={{
-                            zIndex: 1,
-                            position: 'absolute', // Locks it relative to the container
-                            height: '80%',
-                            width: '30px',
-                            pointerEvents: 'auto',
-                            bottom: '10%',
-                            ml: '8px',
-                            mb: '5px',
-
-                            // 1. Semi-transparent background
-                            backgroundColor: 'rgba(255, 255, 255, 0.26)',
-
-                            // 2. The "Frosted" effect
-                            backdropFilter: 'blur(12px) saturate(180%)',
-                            WebkitBackdropFilter: 'blur(12px) saturate(180%)', // Safari support
-                            boxShadow: `0px 0px 2px ${Color.red}`,
-                            borderRadius: '5px',
-                            overflowY: 'auto',
-                            // --- Cross-Browser Scrollbar Hiding ---
-                            scrollbarWidth: 'none',          // Firefox
-                            '&::-webkit-scrollbar': {
-                                display: 'none',             // DuckDuckGo, Chrome, Safari, Opera
-                                width: 0,                    // Fallback force-hide
-                                height: 0,
-                            },
-                        }}
-                    >
-                        <Stepper activeStep={undefined} orientation="vertical">
-
-                            {
-                                world.creationMode.data.map((s, i) => (
-                                    <Step key={`step_${i}`}>
-                                        <StepLabel
-                                            onClick={() => onSelect(i)}
-                                            slots={{ stepIcon: getIcon(i, s.type) }}
-                                            slotProps={{
-                                                stepIcon: {
-                                                    sx: {
-                                                        fontSize: '30px',
-                                                        color: '#d37d1b',
-                                                        p: `${i == 0 || i == world.creationMode.data.length - 1 ? '0' : '5'}px`,
-                                                    }
-                                                }
-                                            }}
-                                        >
-                                            { }
-                                        </StepLabel>
-                                        <StepContent sx={{ textAlign: 'left' }}>
-                                            <Typography></Typography>
-                                        </StepContent>
-
-                                    </Step>
-                                ))
-                            }
-                        </Stepper>
-                    </Box>
                     
+                    { // show navigation
+                        world.creationMode.data.length > 0 
+                            ?
+                            <Box
+                                sx={{
+                                    position: 'absolute',
+                                    top: '50%',
+                                    left: 0,
+                                    right: 0,
+                                    transform: 'translateY(-50%)',
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    pointerEvents: 'none'
+                                }}
+                            >
+                                {/*Left Button*/}
+                                <IconButton
+                                    onClick={() => {onNavigate(-1); }}
+                                    sx={{
+                                        color: 'white',
+                                        bgcolor: Color.blue,
+                                        borderRadius: '1px',
+                                        pointerEvents: 'auto',
+                                        width: '35px'
+                                    }}
+                                >
+                                    <ChevronLeft fontSize="large" />
+                                </IconButton>
+
+                                {/*Right Button*/}
+                                <IconButton
+                                    onClick={() => { onNavigate(1); }}
+                                    sx={{
+                                        color: 'white',
+                                        bgcolor: Color.blue,
+                                        borderRadius: '1px',
+                                        pointerEvents: 'auto',
+                                        width: '35px'
+                                    }}
+                                >
+                                    <ChevronRight fontSize="large" />
+                                </IconButton>
+                            </Box>
+                        : <></>
+                    }
+
                     <Box sx={{position: 'absolute', right: '10px', bottom: '6px'}}>
                         <IconButton
                             onClick={() => handleAdd()}
@@ -191,21 +148,19 @@ function GameCreationMode() {
                     </Box>
 
                     <Box sx={{ position: 'absolute', left: '5px', bottom: '6px' }}>
-                        <IconButton
-                            title='yes'
-                            onClick={() => handleDone()}
-                            color='success'
+                        
+                        <Button
+                            variant="contained"
+                            startIcon={<DoneAll sx={{ color: '#f4f5f4' }} />}
+                            color="success"
+                            onClick={handleDone}
                             size='small'
-                            disabled={world.creationMode.location.active}
-                            children={<DoneAll 
-                                sx={{ color: '#f4f5f4' }} 
-                            />}
-                            sx={{
-                                borderRadius: '5px',
-                                boxShadow: '2px 2px 3px #02000080',
-                                bgcolor: Color.green
-                            }}
-                        />
+                            disabled={
+                                world.creationMode.data.length < 3
+                            }
+                        >
+                            Save & Upload
+                        </Button>
                     </Box>
                 </> : <></>
             }
