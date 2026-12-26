@@ -79,6 +79,16 @@ export type NewGameData = {
     marker?: Marker;
 };
 
+export type CreationModeType = {
+    active: boolean,
+    location: {
+        LatLng?: LatLng,
+        marker?: Marker;
+    },
+    data: NewGameData[],
+    edit?: number
+}; 
+
 export type World = {
     uuid: string | undefined;
     description: string;
@@ -96,14 +106,7 @@ export type World = {
     objectives: ObjectiveData[];
     menu?: MenuOptions;
     selected?: UserSelection;
-    creationMode: {
-        active: boolean,
-        location: {
-            active: boolean, LatLng?: LatLng
-        }, 
-        data: NewGameData[],
-        edit?: number
-    };
+    creationMode: CreationModeType; 
 };
 //------------------------------------------------------------------------------------------//
 export type Player = {

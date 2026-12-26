@@ -1,4 +1,4 @@
-import { CheckCircle, Close, Delete, Done } from "@mui/icons-material";
+import { Close, Delete, Done } from "@mui/icons-material";
 import { type GameType, type InputTypes as InputType, Color} from "../assets/types";
 import BaseCard from "./BaseCard";
 import {IconButton, Typography, Zoom, Box, Grid, TextField, FormControl, InputLabel, Select, MenuItem, Button } from "@mui/material";
@@ -33,64 +33,71 @@ const CreationCard: React.FC<Props> = ({ transition, close }) => {
     };
 
     const save = () => {
-        if(!valid()){
-            let temp = world.creationMode.data; 
-            if(edit){
-                const i = world.creationMode.edit ?? 0; 
+        if (valid()) return;
 
-                temp[i].value = value; 
-                temp[i].description = description;
-                temp[i].type = i == 0 ? gameTypeValue : inputTypeValue;
-                temp[i].photo = photo; 
-                temp[i].video = video; 
-                // temp[i].coordinates = world.creationMode.location.LatLng
-            }
-            else{
-                temp = [
-                    ...temp,
+        const currentMarker = world.creationMode.location.marker;
+        const editIndex = world.creationMode.edit;
+
+        const nextData =
+            edit && editIndex !== undefined
+                ? world.creationMode.data.map((item, i) =>
+                    i === editIndex
+                        ? {
+                            ...item,
+                            value,
+                            description,
+                            type: i === 0 ? gameTypeValue : inputTypeValue,
+                            photo,
+                            video,
+                        }
+                        : item
+                )
+                : [
+                    ...world.creationMode.data,
                     {
-                        value: value,
-                        description: description,
-                        video: video,
-                        photo: photo,
-                        type: world.creationMode.data.length == 0 ? gameTypeValue : inputTypeValue,
+                        value,
+                        description,
+                        video,
+                        photo,
+                        type: world.creationMode.data.length === 0 ? gameTypeValue : inputTypeValue,
                         coordinates: world.creationMode.location.LatLng,
-                        marker: undefined
-                    }
+                        marker: currentMarker,
+                    },
                 ];
-            }
 
-            console.log(temp, world.creationMode.data); 
+        setWorld((pre) => ({
+            ...pre,
+            creationMode: {
+                ...pre.creationMode,
+                data: nextData,
+                edit: undefined,
+                location: {
+                    ...pre.creationMode.location,
+                    marker: undefined,
+                },
+            },
+        }));
 
-            setWorld(pre => (
-                {   
-                    ...pre, 
-                    creationMode: {
-                        ...pre.creationMode,
-                        data: temp,
-                        edit: undefined
-                    }
-                }
-            ));
-            close(); 
-        }; 
-    }; 
+        close();
+    };
 
     const remove = () => {
-        if(edit){
-            setWorld(pre => (
-                {
-                    ...pre,
-                    creationMode: {
-                        ...pre.creationMode,
-                        data: pre.creationMode.data.filter((_, i) => i !== pre.creationMode.edit),
-                        edit: undefined
-                    }
-                }
-            ));
-            close(); 
-        };
-    }; 
+        const editIndex = world.creationMode.edit;
+        if (editIndex === undefined) return;
+
+        world.creationMode.data[editIndex]?.marker?.remove();
+
+        setWorld((pre) => ({
+            ...pre,
+            creationMode: {
+                ...pre.creationMode,
+                data: pre.creationMode.data.filter((_, i) => i !== editIndex),
+                edit: undefined,
+            },
+        }));
+
+        close();
+    };
 
     const startContentForm = () => {
         return (

@@ -12,7 +12,6 @@ import { LoadPin as LoadPin } from './pins/MapLoader';
 import { Notification } from '../helpers/Notification';
 import GameInformation from '../GameInformation';
 
-
 const MAP_ZOOM = 16.5; 
 
 export function GameMap() {
@@ -83,18 +82,16 @@ export function GameMap() {
         creationModeRef.current = world.creationMode; 
     }, [world.creationMode]);
 
-    // On data added
-    let marker: Marker | null = null;  
-
-    useEffect(() => {
-        if(world.creationMode.data.length > 0){
-            marker = null; 
-        }
-    }, [world.creationMode.data])
-
 
     function onCreationSelect(map: any, lng: number, lat: number) {
-        if (creationModeRef.current.location.active) {
+        const _marker = creationModeRef.current.location.marker; 
+
+        if (creationModeRef.current.active && !_marker && !creationModeRef.current.edit) {
+            const marker = new Marker({ color: '#1c2ef3' })
+                .setLngLat([lng, lat])
+                .addTo(map); 
+            
+            // creationModeRef.current.location.marker = marker;
             setWorld(pre => ({
                 ...pre,
                 creationMode: {
@@ -104,7 +101,8 @@ export function GameMap() {
                         LatLng: {
                             latitude: lat,
                             longitude: lng
-                        }
+                        },
+                        marker: marker
                     }
                 },
                 selected: {
@@ -114,16 +112,24 @@ export function GameMap() {
                 }
             }));
 
-            if(marker)
-                marker.remove(); 
-
-            marker = new Marker({ color: '#ff0101' })
-                .setLngLat([lng, lat])
-                .addTo(map);
-
             onPinFocus(lng, lat);
             setPopupCoord({ lat: lat, lng: lng }); 
-        }; 
+        }
+        else if (_marker){
+            _marker.remove();
+            creationModeRef.current.location.marker = undefined; 
+            
+            setWorld(pre => ({
+                ...pre,
+                creationMode: {
+                    ...pre.creationMode,
+                    location: {
+                        ...pre.creationMode.location,
+                        marker: undefined
+                    }
+                },
+            }));
+        }
     };
 
 
@@ -254,7 +260,7 @@ export function GameMap() {
                 maxZoom={20}
                 minZoom={5}
                 pitch={30}
-                mapStyle='https://tiles.openfreemap.org/styles/liberty'
+                mapStyle={'https://tiles.openfreemap.org/styles/liberty'}
                 style={{
                     height: '95dvh', 
                     width: '95dvw',
@@ -332,14 +338,18 @@ export function GameMap() {
                                     ...pre,
                                     creationMode: {
                                         ...pre.creationMode,
-                                        edit: undefined
+                                        edit: undefined,
+                                        location: {
+                                            ...pre.creationMode.location,
+                                            marker: undefined
+                                        }
                                     }
                                 }));
                             }}
                         >
                             {
                                 world.selected?.lock ?? true
-                                    ?   <GamePage FocusOnPin={onPinFocus} setPopupCoord={setPopupCoord} setPoints={setPoints}/>
+                                    ? <GamePage FocusOnPin={onPinFocus} setPopupCoord={setPopupCoord} setPoints={setPoints}/>
                                     :  <></>
 
                             }

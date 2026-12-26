@@ -1,4 +1,4 @@
-import { AddCircle, DoneAll, ChevronLeft, ChevronRight } from '@mui/icons-material';
+import { DoneAll, ChevronLeft, ChevronRight } from '@mui/icons-material';
 import {Box, IconButton, Button} from "@mui/material";
 import { useWorld } from "../context";
 import { type GameData, type GameType, type InputTypes, type ObjectiveData, Color } from '../assets/types';
@@ -12,20 +12,6 @@ function GameCreationMode() {
 
     if (!world) return;
     const [openAlert, setOpenAlert] = useState<boolean>(false); 
-
-    const handleAdd = () => {
-        setWorld(pre => ({
-            ...pre,
-            creationMode: {
-                ...pre.creationMode,
-                location: {
-                    active: true
-                }
-            }
-        }));
-
-        setOpenAlert(true); 
-    };
 
     const handleDone = () => {
         // convert to game
@@ -132,26 +118,11 @@ function GameCreationMode() {
                         : <></>
                     }
 
-                    <Box sx={{position: 'absolute', right: '10px', bottom: '6px'}}>
-                        <IconButton
-                            onClick={() => handleAdd()}
-                            color='success'
-                            size='small'
-                            disabled={world.creationMode.location.active}
-                            children={<AddCircle sx={{ color: '#f4f5f4'}}/>}
-                            sx={{
-                                borderRadius: '5px',
-                                boxShadow: '2px 2px 3px #02000080',
-                                bgcolor: Color.blue
-                            }}
-                        /> 
-                    </Box>
-
-                    <Box sx={{ position: 'absolute', left: '5px', bottom: '6px' }}>
+                    <Box sx={{ position: 'absolute', right: '5px', bottom: '6px' }}>
                         
                         <Button
                             variant="contained"
-                            startIcon={<DoneAll sx={{ color: '#f4f5f4' }} />}
+                            startIcon={<DoneAll/>}
                             color="success"
                             onClick={handleDone}
                             size='small'

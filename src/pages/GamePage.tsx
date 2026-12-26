@@ -13,7 +13,7 @@ type Props = {
     setPoints?: (v: number) => void;
 };
 
-export const GamePage: React.FC<Props> = ({ FocusOnPin, setPopupCoord, setPoints }) => {
+export const GamePage: React.FC<Props> = ({ FocusOnPin, setPopupCoord, setPoints}) => {
     const { world, setWorld } = useWorld();
 
     const index: number = world.selected!.index;

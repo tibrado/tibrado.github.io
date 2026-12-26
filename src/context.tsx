@@ -32,7 +32,7 @@ const defaultWorld: World = {
     players: [],
     gameType: undefined,
     games: [],
-    creationMode: {active: false, location: {active: false, LatLng: undefined}, data: []},
+    creationMode: {active: false, location: {LatLng: undefined}, data: []},
     selected: {
         mode: "game",
         index: 0
