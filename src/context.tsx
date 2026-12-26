@@ -13,7 +13,7 @@ const defaultWorld: World = {
     uuid: undefined, 
     description: '',
     current: {index: 0, path: 0},
-    page: 'game',
+    page: 'start',
     title: '',
     reward: false,
     date: new Date(),
