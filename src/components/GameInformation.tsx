@@ -47,7 +47,12 @@ const GameInformation: React.FC<props> = ({onClick}) => {
                         onClick={() => setOpen(!open)}
                         sx={{
                             pointerEvents: 'auto',
-                            m: 0, p: 0, ml: '4px'
+                            m: 0, p: 0, ml: '4px',
+                            background: 'linear-gradient(180deg, rgba(60, 167, 245, 0.2) 0%, rgba(60, 167, 245, 0.8) 100%)', 
+                            borderRadius: '2px',
+                            '&:hover': {
+                                boxShadow: '6px 10px 18px rgba(0, 0, 0, 0.22)',
+                            },
                         }}
                     >
 
@@ -67,7 +72,7 @@ const GameInformation: React.FC<props> = ({onClick}) => {
                                         m: 0,
                                         px: '2px',
                                         py: '0px',
-                                        top: '35px',
+                                        top: '37px',
                                         fontFamily: 'system-ui',
                                         color: '#0000007d',
                                         bgcolor: '#fdfdfd80',
