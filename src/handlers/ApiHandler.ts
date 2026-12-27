@@ -99,7 +99,7 @@ export async function PostFeedback(feedback: string, rating: number): Promise<st
 
 // Google Sheets -> Get Objectives 
 export async function GetObjectives(setWorld: Function, game: GameData, objectives: ObjectiveData[], FocusOnPin: (lng: number, lat: number) => void): Promise<boolean> {
-    // try {
+    try {
         let data: ObjectiveData[] = [];
 
         if (game.uuid == 'tutorial') {
@@ -141,9 +141,9 @@ export async function GetObjectives(setWorld: Function, game: GameData, objectiv
         FocusOnPin(loc.longitude, loc.latitude);
 
         return true;
-    /*} catch (e) {
+    } catch (e) {
         throw new Error(`Fail to get player: ${e}`);
-    }*/
+    }
 };
 
 export async function GetGames(setWorld: Function, tutorial: GameData, location: LatLng, uuid: string): Promise<boolean> {

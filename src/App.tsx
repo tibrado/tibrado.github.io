@@ -21,15 +21,13 @@ export const App: React.FC = () => {
     const {world, setWorld} = useWorld(); 
  
     const OnStart = (name: string, icon: PlayerIcon) => {
-        const params = new URLSearchParams(window.location.search); 
-        const _id = params.get('gameId') ?? undefined;
+        setLoading(true); 
 
         setWorld(pre => ({
             ...pre,
-            uuid: _id,
             page: 'game',
             player: {
-                game_uuid: _id ?? '', 
+                ...pre.player, 
                 date: new Date(Date.now()), 
                 uuid: uuid(), 
                 name: name, 
@@ -42,10 +40,25 @@ export const App: React.FC = () => {
                 icon: icon as PlayerIcon
             }
         }));
-
-        setLoading(true); 
     }; 
 
+    const LoadUrlParams = () => {
+
+        const params = new URLSearchParams(window.location.search);
+        const _id = params.get('gameId')?.trim().replace(/^"+|"+$/g, "") ?? undefined;
+        
+        setWorld(pre => ({
+            ...pre,
+            urlGameId: _id,
+        }))
+    };
+
+    // Make sure game are fully loaded 
+    useEffect(() => {
+        setLoading(false); 
+        LoadUrlParams(); 
+    }, [world.games]); 
+    
     // Monitor Game Scores
     useEffect(() => {
         if(world){
@@ -75,7 +88,7 @@ export const App: React.FC = () => {
         <CssBaseline />
         {!TESTING ? 
         <Box>
-            {loading ? <LoadWorldPage loading={loading} setLoading={setLoading}/> : <></>}
+            {loading ? <LoadWorldPage loading={loading} /> : <></>}
             {<GameMenuItem/>}
             <Paper elevation={0} sx={{
                 width: '100%',

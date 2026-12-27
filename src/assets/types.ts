@@ -37,7 +37,8 @@ export type GameData = {
     description: string;
     type: GameType;
     location: LatLng; 
-};
+    private?: boolean;
+}
 
 export type ObjectiveData = {
     clue: string[];
@@ -107,6 +108,8 @@ export type World = {
     menu?: MenuOptions;
     selected?: UserSelection;
     creationMode: CreationModeType; 
+    // Load When Game Start
+    urlGameId?: string; 
 };
 //------------------------------------------------------------------------------------------//
 export type Player = {

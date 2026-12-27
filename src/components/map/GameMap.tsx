@@ -65,6 +65,18 @@ export function GameMap() {
     // ----------------------------------------------
     const creationModeRef = useRef(world.creationMode); 
 
+    // check if we should start game 
+    useEffect(() => {
+        if(world.page === 'game' && world.urlGameId && world.games.length > 0){
+            const id: number = world.games.findIndex((g) => g.uuid == world.urlGameId); 
+
+            if(id >= 0){
+                const l = world.games[id].location; 
+                onClickGamePin(id, l.longitude, l.latitude);
+            }; 
+        }; 
+    }, [world.urlGameId, world.games])
+
     // Edit
     useEffect(() => {
         if (world.creationMode.edit !== undefined){

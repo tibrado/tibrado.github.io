@@ -16,7 +16,7 @@ export function QuestLayer() {
             };
         };
         
-        const features = games.map((h, i) => ({
+        const features = games.filter(g => !g.private).map((h, i) => ({
             "type": "Feature" as const, // Cast to literal type for TypeScript safety
             "id": `game_pin_${i}`,
             "properties": {

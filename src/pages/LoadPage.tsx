@@ -16,9 +16,8 @@ export type LoadStatus = {
 
 type Props = {
     loading: boolean;
-    setLoading: (loading: boolean) => void;
 };
-export const LoadWorldPage: React.FC<Props> = ({ loading, setLoading }) => {
+export const LoadWorldPage: React.FC<Props> = ({ loading }) => {
     const { world, setWorld } = useWorld();
     const [gps, setGps] = useState<LatLng | undefined>();
     const [gpsFail, setGpsFail] = useState<boolean>(false);
@@ -47,8 +46,6 @@ export const LoadWorldPage: React.FC<Props> = ({ loading, setLoading }) => {
             {latitude: lat, longitude: lng},
             world.player.uuid
         );
-
-        setLoading(false);
     };
 
     useEffect(() => {
@@ -105,5 +102,4 @@ export const LoadWorldPage: React.FC<Props> = ({ loading, setLoading }) => {
             </>
         }</Backdrop>
     );
-
 }; 
