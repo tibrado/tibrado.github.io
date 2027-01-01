@@ -21,7 +21,7 @@ function GameCreationMode() {
             location: data.coordinates!,
             description: data.description ?? 'none',
             title: data.value ?? 'none',
-            type: data.type as GameType
+            type: data.type as GameType,
         }; 
 
         // Objective
@@ -30,8 +30,8 @@ function GameCreationMode() {
             objectives.push(
                 {
                     clue: [d.description ?? ''],
-                    image: [],
-                    video: [],
+                    image: [d.photo ?? ''],
+                    video: [d.video ?? ''],
                     hint: [''],
                     solution: [d.value ?? 'error'],
                     location: [d.coordinates!],
@@ -41,9 +41,25 @@ function GameCreationMode() {
             ); 
         }); 
 
+        // clear map and creation data 
+        world.creationMode.data.forEach(d => d.marker?.remove()); 
+
+        setWorld((pre) => ({
+            ...pre,
+            creationMode: {
+                active: false,
+                location: {
+                    LatLng: undefined,
+                    marker: undefined,
+                },
+                data: [],
+                edit: undefined,
+            },
+        }));
         // post then clear
         PostGame(game, objectives); 
     }; 
+
 
     const onNavigate = (i: number) => {
         let value: number = (world.creationMode.edit ?? 0) + i; 
@@ -119,7 +135,6 @@ function GameCreationMode() {
                     }
 
                     <Box sx={{ position: 'absolute', right: '5px', bottom: '6px' }}>
-                        
                         <Button
                             variant="contained"
                             startIcon={<DoneAll/>}

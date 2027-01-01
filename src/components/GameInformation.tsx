@@ -19,7 +19,7 @@ const GameInformation: React.FC<props> = ({onClick}) => {
     // Get active game types 
     const data = () => {
         if(inGameMode && open){
-            return world.games.filter(g => !g.private).map( g => ({
+            return world.games.map( g => ({
                 'title': g.title,
                 'icon': g.type,
                 'location': g.location

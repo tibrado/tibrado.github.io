@@ -25,7 +25,6 @@ const QRScanner: React.FC<Props> = ({OnSubmit, responses, getValue}) => {
             if (code.trim() == "") return [false, 0];
 
             code = code.toLocaleLowerCase();
-
             // check for wild card
             if (responses.includes("-")) {
                 return [true, responses.indexOf('-')];
@@ -48,7 +47,7 @@ const QRScanner: React.FC<Props> = ({OnSubmit, responses, getValue}) => {
 
                 if(_code) return validate(_code);
             }; 
-
+            
             return validate(rawValue);
         } catch (error) {
             // still check
@@ -88,9 +87,10 @@ const QRScanner: React.FC<Props> = ({OnSubmit, responses, getValue}) => {
                 
                 onScan={(code) => {
                     const _pass = handleScan(code[0].rawValue); 
+                    console.log('pass',_pass); 
                     setPass(_pass[0]); 
 
-                    if(OnSubmit){
+                    if(OnSubmit && _pass[0]){
                         OnSubmit(_pass[0], _pass[1]); 
                     };
                 }}
